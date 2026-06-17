@@ -1,0 +1,62 @@
+{% extends 'admin/base.html' %}
+{% block admin_content %}
+<div style="display:grid;grid-template-columns:1fr 360px;gap:32px;align-items:start">
+  <div>
+    <div style="font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800;margin-bottom:4px">Категории</div>
+    <div style="color:var(--muted);margin-bottom:24px">{{ categories|length }} категорий</div>
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Иконка</th><th>Название</th><th>Slug</th><th>Товаров</th><th>Действия</th></tr>
+        </thead>
+        <tbody>
+          {% for cat in categories %}
+          <tr>
+            <td style="color:var(--muted);font-size:13px">#{{ cat['id'] }}</td>
+            <td style="font-size:24px">{{ cat['icon'] }}</td>
+            <td style="font-weight:500">{{ cat['name'] }}</td>
+            <td style="color:var(--muted);font-size:13px">{{ cat['slug'] }}</td>
+            <td style="font-weight:600">{{ cat['cnt'] }}</td>
+            <td>
+              <form action="{{ url_for('admin_category_delete', cid=cat['id']) }}"
+                    method="post"
+                    onsubmit="return confirm('Удалить категорию «{{ cat['name'] }}»? Все товары в ней тоже будут удалены.')">
+                <button type="submit" class="btn btn-danger btn-sm">🗑 Удалить</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:28px">
+      <div style="font-weight:700;font-size:16px;margin-bottom:20px">Добавить категорию</div>
+      <form method="post">
+        <div class="form-group">
+          <label class="form-label">Название *</label>
+          <input type="text" name="name" class="form-control"
+                 placeholder="Напр: Кровельные материалы" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">URL-slug *</label>
+          <input type="text" name="slug" class="form-control"
+                 placeholder="Напр: krovelnie" required>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">
+            Только латинские буквы, цифры и дефис
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Иконка (эмодзи)</label>
+          <input type="text" name="icon" class="form-control" value="📦" placeholder="🪵">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">
+          + Добавить категорию
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Личный кабинет — Крым Лес{% endblock %}
+{% block extra_css %}
+<style>
+@media(max-width:768px){
+  .cabinet-layout{grid-template-columns:1fr!important}
+  .cabinet-sidebar{display:none}
+  .cabinet-mobile-nav{display:flex!important}
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-top:24px;padding-bottom:56px">
+
+  <!-- Мобильная навигация (таблетки) -->
+  <div class="cabinet-mobile-nav" style="display:none;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:8px;padding-bottom:16px;scrollbar-width:none">
+    <a href="{{ url_for('cabinet') }}" style="flex-shrink:0;padding:8px 16px;border-radius:20px;background:var(--wood);color:#fff;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap">📦 Заказы</a>
+    <a href="{{ url_for('profile') }}" style="flex-shrink:0;padding:8px 16px;border-radius:20px;background:var(--white);border:1.5px solid var(--border);color:var(--dark);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap">⚙️ Профиль</a>
+    <a href="{{ url_for('cart') }}" style="flex-shrink:0;padding:8px 16px;border-radius:20px;background:var(--white);border:1.5px solid var(--border);color:var(--dark);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap">🛒 Корзина{% if cart_count > 0 %} ({{ cart_count }}){% endif %}</a>
+    {% if current_user['is_admin'] %}<a href="{{ url_for('admin') }}" style="flex-shrink:0;padding:8px 16px;border-radius:20px;background:var(--accent);color:var(--dark);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap">⚙️ Админ</a>{% endif %}
+    <a href="{{ url_for('logout') }}" style="flex-shrink:0;padding:8px 16px;border-radius:20px;background:var(--white);border:1.5px solid var(--border);color:var(--danger);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap">🚪 Выйти</a>
+  </div>
+
+  <div class="cabinet-layout" style="display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start">
+
+    <!-- Боковая панель -->
+    <aside class="cabinet-sidebar" style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:sticky;top:72px">
+      <div style="padding:24px 18px;background:linear-gradient(135deg,var(--pine),var(--wood));color:#fff;text-align:center">
+        <div style="font-size:44px;margin-bottom:8px">👤</div>
+        <div style="font-weight:700;font-size:15px">{{ current_user['name'] }}</div>
+        <div style="font-size:12px;opacity:.7;margin-top:3px">{{ current_user['email'] }}</div>
+      </div>
+      <nav class="sidebar-nav" style="padding:6px 0">
+        <a href="{{ url_for('cabinet') }}" class="active">📦 Мои заказы</a>
+        <a href="{{ url_for('profile') }}">⚙️ Профиль</a>
+        <a href="{{ url_for('cart') }}">🛒 Корзина{% if cart_count > 0 %} <span class="badge" style="background:var(--accent);color:var(--dark);margin-left:auto">{{ cart_count }}</span>{% endif %}</a>
+        {% if current_user['is_admin'] %}<a href="{{ url_for('admin') }}" style="color:var(--pine);font-weight:600">⚙️ Панель админа</a>{% endif %}
+        <a href="{{ url_for('logout') }}" style="color:var(--danger);border-top:1px solid var(--border);margin-top:4px">🚪 Выйти</a>
+      </nav>
+    </aside>
+
+    <!-- Заказы -->
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-family:'Unbounded',sans-serif;font-size:19px;font-weight:800;margin-bottom:3px">Мои заказы</div>
+          <div style="color:var(--muted);font-size:13px">Всего: {{ orders_data|length }}</div>
+        </div>
+        <a href="{{ url_for('catalog') }}" class="btn btn-primary btn-sm">+ Новый заказ</a>
+      </div>
+
+      {% if orders_data %}
+      <div style="display:flex;flex-direction:column;gap:14px">
+        {% for row in orders_data %}
+        {% set order = row['order'] %}
+        {% set order_items = row['items'] %}
+        {% set sl = STATUS_LABELS.get(order['status'], ('Неизвестно', '#6b7280')) %}
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+            <div>
+              <div style="font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700">Заказ №{{ order['id'] }}</div>
+              <div style="color:var(--muted);font-size:12px;margin-top:3px">📅 {{ order['created_at'][:16].replace('T',' ') if order['created_at'] else '—' }}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <span class="badge" style="background:{{ sl[1] }}22;color:{{ sl[1] }};border:1px solid {{ sl[1] }}44">{{ sl[0] }}</span>
+              <span style="font-family:'Unbounded',sans-serif;font-weight:800;font-size:17px;color:var(--pine)">{{ '{:,.0f}'.format(order['total']|float).replace(',', ' ') }} ₽</span>
+            </div>
+          </div>
+          {% if order_items %}
+          <div style="background:var(--wood-pale);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px">
+            {% for item in order_items[:3] if loop.index <= 3 %}
+            <div style="display:flex;justify-content:space-between;padding:3px 0;{% if not loop.last %}border-bottom:1px solid rgba(139,94,60,0.1){% endif %}">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:8px">{{ item['pname'] }}</span>
+              <span style="color:var(--muted);flex-shrink:0">{{ item['quantity'] }} {{ item['unit'] }}</span>
+            </div>
+            {% endfor %}
+            {% if order_items|length > 3 %}<div style="color:var(--muted);margin-top:5px;font-style:italic;font-size:12px">+ ещё {{ order_items|length - 3 }} позиций</div>{% endif %}
+          </div>
+          {% endif %}
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="font-size:12px;color:var(--muted)">📦 {{ order_items|length }} позиций{% if order['address'] %} · 📍 {{ order['address'][:40] }}{% if order['address']|length > 40 %}...{% endif %}{% endif %}</div>
+            <a href="{{ url_for('order_detail', oid=order['id']) }}" class="btn btn-outline btn-sm">Подробнее →</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div style="text-align:center;padding:60px 20px;background:var(--white);border-radius:var(--radius);border:1px solid var(--border)">
+        <div style="font-size:56px;margin-bottom:14px">📦</div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;margin-bottom:8px">Заказов пока нет</div>
+        <div style="color:var(--muted);font-size:14px;margin-bottom:20px">Добавьте товары в корзину и оформите первый заказ</div>
+        <a href="{{ url_for('catalog') }}" class="btn btn-primary">Перейти в каталог →</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

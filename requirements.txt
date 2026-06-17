@@ -1,0 +1,8 @@
+# Основные зависимости (только Flask + встроенный Python)
+flask>=3.0
+werkzeug>=3.0
+requests>=2.28
+
+# Опционально для продакшена:
+# gunicorn>=21.0
+# python-dotenv>=1.0

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Мой профиль — Крым Лес{% endblock %}
+{% block extra_css %}
+<style>
+@media(max-width:768px){.cabinet-layout{grid-template-columns:1fr!important}.cabinet-sidebar{display:none}.cabinet-mobile-nav{display:flex!important}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-top:24px;padding-bottom:56px">
+  <div class="cabinet-mobile-nav" style="display:none;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:8px;padding-bottom:16px;scrollbar-width:none">
+    <a href="{{ url_for('cabinet') }}" style="flex-shrink:0;padding:8px 16px;border-radius:20px;background:var(--white);border:1.5px solid var(--border);color:var(--dark);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap">📦 Заказы</a>
+    <a href="{{ url_for('profile') }}" style="flex-shrink:0;padding:8px 16px;border-radius:20px;background:var(--wood);color:#fff;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap">⚙️ Профиль</a>
+    <a href="{{ url_for('logout') }}" style="flex-shrink:0;padding:8px 16px;border-radius:20px;background:var(--white);border:1.5px solid var(--border);color:var(--danger);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap">🚪 Выйти</a>
+  </div>
+  <div class="cabinet-layout" style="display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start">
+    <aside class="cabinet-sidebar" style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:sticky;top:72px">
+      <div style="padding:24px 18px;background:linear-gradient(135deg,var(--pine),var(--wood));color:#fff;text-align:center">
+        <div style="font-size:44px;margin-bottom:8px">👤</div>
+        <div style="font-weight:700;font-size:15px">{{ current_user['name'] }}</div>
+        <div style="font-size:12px;opacity:.7;margin-top:3px">{{ current_user['email'] }}</div>
+      </div>
+      <nav class="sidebar-nav" style="padding:6px 0">
+        <a href="{{ url_for('cabinet') }}">📦 Мои заказы</a>
+        <a href="{{ url_for('profile') }}" class="active">⚙️ Профиль</a>
+        <a href="{{ url_for('logout') }}" style="color:var(--danger);border-top:1px solid var(--border);margin-top:4px">🚪 Выйти</a>
+      </nav>
+    </aside>
+    <div>
+      <div style="font-family:'Unbounded',sans-serif;font-size:19px;font-weight:800;margin-bottom:4px">Настройки профиля</div>
+      <div style="color:var(--muted);font-size:14px;margin-bottom:20px">Обновите ваши данные</div>
+      <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px">
+        <form method="post">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Имя</label>
+              <input type="text" name="name" class="form-control" value="{{ current_user['name'] }}" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Телефон</label>
+              <input type="tel" name="phone" class="form-control" value="{{ current_user['phone'] or '' }}">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email (нельзя изменить)</label>
+            <input type="email" class="form-control" value="{{ current_user['email'] }}" disabled style="background:var(--wood-pale)">
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:20px 0">
+          <div style="font-weight:600;margin-bottom:14px;font-size:14px">Изменить пароль</div>
+          <div class="form-group">
+            <label class="form-label">Новый пароль (оставьте пустым, чтобы не менять)</label>
+            <input type="password" name="new_password" class="form-control" placeholder="Минимум 6 символов">
+          </div>
+          <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

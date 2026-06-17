@@ -1,0 +1,42 @@
+{% extends 'admin/base.html' %}
+{% block admin_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+  <div style="font-family:'Unbounded',sans-serif;font-size:20px;font-weight:800">📊 Движение склада</div>
+  <form method="get" style="display:flex;gap:8px">
+    <select name="product_id" class="form-control" style="width:260px;margin:0">
+      <option value="">— Все товары —</option>
+      {% for p in products %}<option value="{{ p['id'] }}" {% if selected_pid==p['id']|string %}selected{% endif %}>{{ p['name'] }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Фильтр</button>
+    {% if selected_pid %}<a href="{{ url_for('admin_stock_movements') }}" class="btn btn-ghost btn-sm">✕ Сброс</a>{% endif %}
+  </form>
+</div>
+<div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Дата</th><th>Товар</th><th>Операция</th><th>Изменение</th><th>Остаток после</th><th>Источник</th><th>Примечание</th><th>Кто</th></tr></thead>
+      <tbody>
+        {% for m in movements %}
+        {% set type_map = {'purchase':('📥 Поступление','#dcfce7','#166534'),'sale':('🛒 Продажа','#fee2e2','#991b1b'),'adjustment':('✏️ Корректировка','#fef9c3','#92400e'),'return':('↩️ Возврат','#dbeafe','#1e40af')} %}
+        {% set t = type_map.get(m['type'], ('🔄 Операция','var(--wood-pale)','var(--wood)')) %}
+        <tr>
+          <td style="font-size:12px;color:var(--muted);white-space:nowrap">{{ m['created_at'][:16] if m['created_at'] else '—' }}</td>
+          <td style="font-size:13px;font-weight:500">{{ m['pname'] }}</td>
+          <td><span class="badge" style="background:{{ t[1] }};color:{{ t[2] }}">{{ t[0] }}</span></td>
+          <td style="font-weight:700;color:{% if m['quantity']|float > 0 %}var(--pine){% else %}var(--danger){% endif %}">
+            {% if m['quantity']|float > 0 %}+{% endif %}{{ m['quantity'] }}
+          </td>
+          <td style="font-weight:600">{{ m['balance_after'] }}</td>
+          <td style="font-size:12px;color:var(--muted)">{% if m['reference_type'] %}{{ m['reference_type'] }} #{{ m['reference_id'] }}{% else %}—{% endif %}</td>
+          <td style="font-size:12px;color:var(--muted)">{{ m['note'] or '—' }}</td>
+          <td style="font-size:12px;color:var(--muted)">{{ m['uname'] or '—' }}</td>
+        </tr>
+        {% endfor %}
+        {% if not movements %}
+        <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--muted)">Движений не найдено</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

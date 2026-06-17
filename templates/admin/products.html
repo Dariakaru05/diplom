@@ -1,0 +1,64 @@
+{% extends 'admin/base.html' %}
+{% block admin_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:12px">
+  <div>
+    <div style="font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800;margin-bottom:4px">Управление товарами</div>
+    <div style="color:var(--muted)">{{ products|length }} позиций в базе</div>
+  </div>
+  <a href="{{ url_for('admin_product_add') }}" class="btn btn-primary">+ Добавить товар</a>
+</div>
+
+<div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Фото</th><th>Название</th><th>Категория</th><th>Цена</th><th>Остаток</th><th>Статус</th><th>Действия</th></tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td style="color:var(--muted);font-size:13px">#{{ p['id'] }}</td>
+          <td>
+            {% if product_img_url(p['image']) %}
+            <img src="{{ product_img_url(p['image']) }}"
+                 style="width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border)">
+            {% else %}
+            <div style="width:48px;height:48px;background:var(--wood-pale);border-radius:6px;
+                        display:flex;align-items:center;justify-content:center;font-size:22px">
+              {{ p['cat_icon'] }}
+            </div>
+            {% endif %}
+          </td>
+          <td style="font-weight:500;max-width:220px">{{ p['name'] }}</td>
+          <td>
+            <span style="background:var(--wood-pale);color:var(--wood);font-size:12px;
+                          padding:2px 8px;border-radius:4px">{{ p['cat_name'] }}</span>
+          </td>
+          <td style="font-weight:700;color:var(--pine)">
+            {{ '{:,.0f}'.format(p['price']|float).replace(',', ' ') }} ₽/{{ p['unit'] }}
+          </td>
+          <td>{{ p['stock'] }} {{ p['unit'] }}</td>
+          <td>
+            <span class="badge"
+                  style="{% if p['is_active'] %}background:#dcfce7;color:#166534
+                         {% else %}background:#fee2e2;color:#991b1b{% endif %}">
+              {% if p['is_active'] %}Активен{% else %}Скрыт{% endif %}
+            </span>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <a href="{{ url_for('admin_product_edit', pid=p['id']) }}"
+                 class="btn btn-ghost btn-sm">✏️ Изменить</a>
+              <form action="{{ url_for('admin_product_delete', pid=p['id']) }}"
+                    method="post" onsubmit="return confirm('Удалить товар?')">
+                <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Корзина — Крым Лес{% endblock %}
+{% block extra_css %}
+<style>
+.cart-layout{display:grid;grid-template-columns:1fr 300px;gap:28px;align-items:start}
+@media(max-width:768px){.cart-layout{grid-template-columns:1fr}}
+.cart-item{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px}
+@media(max-width:480px){.cart-item{flex-wrap:wrap;gap:10px}.cart-item-icon{display:none!important}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-top:20px;padding-bottom:56px">
+  <div class="breadcrumb"><a href="{{ url_for('index') }}">Главная</a> / <span>Корзина</span></div>
+  <div style="font-family:'Unbounded',sans-serif;font-size:19px;font-weight:800;margin-bottom:4px">🛒 Корзина</div>
+  <div style="color:var(--muted);font-size:14px;margin-bottom:24px">Выбранные товары перед оформлением</div>
+
+  {% if items %}
+  <div class="cart-layout">
+    <div>
+      {% for item in items %}
+      <div class="cart-item">
+        <div class="cart-item-icon" style="width:64px;height:64px;background:var(--wood-pale);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0">🪵</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ item['product']['name'] }}</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:3px">{{ item['qty'] }} {{ item['product']['unit'] }} × {{ '{:,.0f}'.format(item['product']['price']|float).replace(',', ' ') }} ₽</div>
+        </div>
+        <div style="font-family:'Unbounded',sans-serif;font-weight:800;color:var(--pine);font-size:15px;white-space:nowrap;flex-shrink:0">{{ '{:,.0f}'.format(item['subtotal']|float).replace(',', ' ') }} ₽</div>
+        <a href="{{ url_for('cart_remove', pid=item['product']['id']) }}" style="color:var(--danger);text-decoration:none;font-size:20px;padding:4px 6px;border-radius:4px;flex-shrink:0;line-height:1" title="Удалить">×</a>
+      </div>
+      {% endfor %}
+      <div style="margin-top:12px"><a href="{{ url_for('catalog') }}" class="btn btn-ghost btn-sm">← Продолжить покупки</a></div>
+    </div>
+
+    <!-- Итого -->
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;position:sticky;top:72px">
+      <div style="font-weight:700;font-size:15px;margin-bottom:16px">Итого</div>
+      {% for item in items %}
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;color:var(--muted);gap:8px">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">{{ item['product']['name'] }}</span>
+        <span style="white-space:nowrap;flex-shrink:0">{{ '{:,.0f}'.format(item['subtotal']|float).replace(',', ' ') }} ₽</span>
+      </div>
+      {% endfor %}
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+      <div style="display:flex;justify-content:space-between;font-family:'Unbounded',sans-serif;font-weight:800;font-size:19px;color:var(--pine);margin-bottom:20px">
+        <span>Итого</span><span>{{ '{:,.0f}'.format(cart_total|float).replace(',', ' ') }} ₽</span>
+      </div>
+      {% if current_user %}
+        <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-block" style="padding:13px;font-size:15px">Оформить заказ →</a>
+      {% else %}
+        <a href="{{ url_for('login', next='checkout') }}" class="btn btn-primary btn-block" style="padding:13px;font-size:15px">Войти и оформить →</a>
+        <div style="text-align:center;margin-top:10px;font-size:13px;color:var(--muted)">Нет аккаунта? <a href="{{ url_for('register', next='checkout') }}" style="color:var(--wood);font-weight:600">Регистрация</a></div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% else %}
+  <div style="text-align:center;padding:60px 20px;background:var(--white);border-radius:var(--radius);border:1px solid var(--border)">
+    <div style="font-size:56px;margin-bottom:14px">🛒</div>
+    <div style="font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;margin-bottom:8px">Корзина пуста</div>
+    <a href="{{ url_for('catalog') }}" class="btn btn-primary" style="margin-top:8px">Перейти в каталог →</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

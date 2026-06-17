@@ -1,0 +1,103 @@
+{% extends 'admin/base.html' %}
+{% block admin_content %}
+<div style="margin-bottom:28px">
+  <div style="font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800;margin-bottom:4px">
+    {% if product %}Редактировать товар{% else %}Добавить товар{% endif %}
+  </div>
+  <a href="{{ url_for('admin_products') }}" style="color:var(--wood);font-size:14px">← Назад к списку</a>
+</div>
+
+<div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);
+            padding:32px;max-width:800px">
+  <form method="post" enctype="multipart/form-data">
+    <div class="grid-2">
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label">Название товара *</label>
+        <input type="text" name="name" class="form-control"
+               value="{{ product['name'] if product else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Категория *</label>
+        <select name="category_id" class="form-control" required>
+          {% for cat in categories %}
+          <option value="{{ cat['id'] }}"
+            {% if product and product['category_id']==cat['id'] %}selected{% endif %}>
+            {{ cat['icon'] }} {{ cat['name'] }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Единица измерения</label>
+        <select name="unit" class="form-control">
+          {% for u in ['м³','м²','шт','пог.м','мешок','кг','л','рулон'] %}
+          <option {% if product and product['unit']==u %}selected{% endif %}>{{ u }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Цена (₽) *</label>
+        <input type="number" name="price" class="form-control" step="0.01" min="0"
+               value="{{ product['price'] if product else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Остаток на складе</label>
+        <input type="number" name="stock" class="form-control" step="0.1" min="0"
+               value="{{ product['stock'] if product else 0 }}">
+      </div>
+
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label">Описание</label>
+        <textarea name="description" class="form-control" rows="4">{{ product['description'] if product else '' }}</textarea>
+      </div>
+
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label">Характеристики (JSON)</label>
+        <textarea name="specifications" class="form-control" rows="4"
+                  placeholder='{"Длина": "3 м", "Ширина": "96 мм", "Влажность": "8-10%"}'>{{ product['specifications'] if product else '{}' }}</textarea>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">
+          Формат: {"Ключ": "Значение", "Ключ2": "Значение2"}
+        </div>
+      </div>
+
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label">Изображение товара</label>
+        {% if product and product_img_url(product['image']) %}
+        <div style="margin-bottom:12px;display:flex;align-items:center;gap:12px">
+          <img src="{{ product_img_url(product['image']) }}"
+               style="height:80px;width:80px;object-fit:cover;border-radius:8px;
+                      border:1px solid var(--border)">
+          <div style="font-size:13px;color:var(--muted)">
+            Текущее фото: <strong>{{ product['image'] }}</strong><br>
+            <span style="font-size:12px">Загрузите новое, чтобы заменить</span>
+          </div>
+        </div>
+        {% endif %}
+        <input type="file" name="image" class="form-control" accept="image/*">
+      </div>
+
+      {% if product %}
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+          <input type="checkbox" name="is_active"
+                 {% if product['is_active'] %}checked{% endif %}
+                 style="width:18px;height:18px;accent-color:var(--pine-mid)">
+          <span class="form-label" style="margin:0">Товар активен (виден в каталоге)</span>
+        </label>
+      </div>
+      {% endif %}
+    </div>
+
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <button type="submit" class="btn btn-primary">
+        💾 {% if product %}Сохранить изменения{% else %}Добавить товар{% endif %}
+      </button>
+      <a href="{{ url_for('admin_products') }}" class="btn btn-ghost">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

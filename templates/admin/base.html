@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Панель управления — Крым Лес{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&family=Geologica:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & ROOT ── */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{
+  --wood:#8B5E3C;--wood-light:#C4956A;--wood-pale:#F5EDE3;
+  --pine:#2D5016;--pine-mid:#4A7C28;--pine-bright:#6DAE3C;
+  --dark:#1A1410;--mid:#2E2720;--muted:#6B5B4E;
+  --light:#FAF6F2;--white:#FFFFFF;--accent:#E8A030;
+  --danger:#C0392B;--success:#27AE60;
+  --border:rgba(139,94,60,0.15);
+  --shadow:0 4px 24px rgba(26,20,16,0.12);
+  --radius:12px;
+  /* Sidebar */
+  --sb-bg:#0F0D09;
+  --sb-bg2:#181309;
+  --sb-border:rgba(255,255,255,0.07);
+  --sb-text:rgba(255,255,255,0.55);
+  --sb-text-hover:rgba(255,255,255,0.90);
+  --sb-active-bg:rgba(139,94,60,0.22);
+  --sb-active-border:#C4956A;
+  --sb-section:rgba(255,255,255,0.20);
+  --sb-width:228px;
+}
+body{font-family:'Geologica',sans-serif;background:var(--light);color:var(--dark);line-height:1.5;overflow-x:hidden;display:flex;flex-direction:column;min-height:100vh}
+
+/* ════════════════════════════
+   ВЕРХНЯЯ ШАПКА АДМИНКИ
+   ════════════════════════════ */
+.adm-topbar{
+  height:48px;background:var(--sb-bg);border-bottom:1px solid var(--sb-border);
+  display:flex;align-items:center;padding:0 16px;gap:12px;
+  position:sticky;top:0;z-index:200;flex-shrink:0;
+}
+.adm-topbar-logo{display:flex;align-items:center;gap:9px;text-decoration:none;width:var(--sb-width);flex-shrink:0}
+.adm-topbar-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--wood),var(--pine-mid));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.adm-topbar-name{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;color:#fff;line-height:1.1}
+.adm-topbar-name small{display:block;font-size:8px;font-weight:400;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1.5px;margin-top:1px}
+.adm-topbar-divider{width:1px;height:20px;background:var(--sb-border)}
+.adm-topbar-title{font-size:13px;font-weight:600;color:rgba(255,255,255,0.7);flex:1}
+.adm-topbar-actions{display:flex;align-items:center;gap:6px}
+.adm-topbar-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:600;color:rgba(255,255,255,0.6);background:rgba(255,255,255,0.06);transition:.15s;border:none;cursor:pointer;white-space:nowrap}
+.adm-topbar-btn:hover{background:rgba(255,255,255,0.12);color:#fff}
+.adm-topbar-btn.danger{color:rgba(192,57,43,0.85)}
+.adm-topbar-btn.danger:hover{background:rgba(192,57,43,0.15);color:#fff}
+
+/* ════════════════════════════
+   ОСНОВНОЙ LAYOUT
+   ════════════════════════════ */
+.adm-body{display:flex;flex:1;overflow:hidden}
+
+/* ════════════════════════════
+   БОКОВАЯ ПАНЕЛЬ
+   ════════════════════════════ */
+.adm-sidebar{
+  width:var(--sb-width);flex-shrink:0;
+  background:var(--sb-bg);
+  border-right:1px solid var(--sb-border);
+  display:flex;flex-direction:column;
+  overflow-y:auto;overflow-x:hidden;
+  /* Скролл без полосы */
+  scrollbar-width:thin;
+  scrollbar-color:rgba(255,255,255,0.08) transparent;
+}
+.adm-sidebar::-webkit-scrollbar{width:4px}
+.adm-sidebar::-webkit-scrollbar-track{background:transparent}
+.adm-sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:4px}
+
+.adm-nav{padding:8px 0 16px;flex:1}
+
+/* Разделитель секции */
+.adm-sect{
+  display:flex;align-items:center;gap:8px;
+  padding:18px 14px 5px;
+  font-size:9px;font-weight:700;letter-spacing:1.4px;
+  text-transform:uppercase;color:var(--sb-section);
+  user-select:none;
+}
+.adm-sect::after{content:'';flex:1;height:1px;background:var(--sb-border)}
+
+/* Ссылка меню */
+.adm-a{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 14px 9px 12px;
+  text-decoration:none;
+  color:var(--sb-text);
+  font-size:13px;font-weight:500;
+  border-left:3px solid transparent;
+  transition:background .12s, color .12s, border-color .12s;
+  margin:1px 8px 1px 0;
+  border-radius:0 8px 8px 0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.adm-a:hover{background:rgba(255,255,255,0.06);color:var(--sb-text-hover)}
+.adm-a.active{
+  background:var(--sb-active-bg);
+  border-left-color:var(--sb-active-border);
+  color:#fff;font-weight:600;
+}
+.adm-a .ico{
+  width:20px;height:20px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;opacity:.85;
+}
+.adm-a.active .ico{opacity:1}
+
+/* Подвал сайдбара */
+.adm-sidebar-footer{
+  padding:10px 8px 10px 0;
+  border-top:1px solid var(--sb-border);
+  flex-shrink:0;
+}
+
+/* ════════════════════════════
+   ОСНОВНОЙ КОНТЕНТ
+   ════════════════════════════ */
+.adm-main{
+  flex:1;overflow-y:auto;overflow-x:auto;
+  padding:24px;background:var(--light);
+  min-width:0;
+}
+
+/* ════════════════════════════
+   МОБИЛЬНАЯ НАВИГАЦИЯ
+   ════════════════════════════ */
+.adm-mob-nav{
+  display:none;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+  gap:6px;padding:8px 12px;
+  background:var(--sb-bg);
+  border-bottom:1px solid var(--sb-border);
+  scrollbar-width:none;flex-shrink:0;
+}
+.adm-mob-nav::-webkit-scrollbar{display:none}
+.adm-mob-btn{
+  flex-shrink:0;padding:6px 12px;border-radius:6px;
+  text-decoration:none;color:rgba(255,255,255,0.65);
+  font-size:12px;font-weight:600;
+  background:rgba(255,255,255,0.07);white-space:nowrap;transition:.15s;
+}
+.adm-mob-btn.active{background:var(--wood);color:#fff}
+
+/* ════════════════════════════
+   КОМПОНЕНТЫ
+   ════════════════════════════ */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:8px;font-family:'Geologica',sans-serif;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;border:none;transition:.2s;white-space:nowrap}
+.btn-primary{background:var(--pine-mid);color:#fff}.btn-primary:hover{background:var(--pine)}
+.btn-wood{background:var(--wood);color:#fff}.btn-wood:hover{background:var(--wood-light)}
+.btn-accent{background:var(--accent);color:var(--dark)}.btn-accent:hover{background:#d4912a}
+.btn-outline{background:transparent;border:2px solid var(--wood);color:var(--wood)}.btn-outline:hover{background:var(--wood);color:#fff}
+.btn-ghost{background:rgba(0,0,0,0.06);color:var(--muted)}.btn-ghost:hover{background:rgba(0,0,0,0.12)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:6px 12px;font-size:13px}
+.btn-block{width:100%;justify-content:center}
+
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:13px;font-weight:600;color:var(--dark);margin-bottom:6px}
+.form-control{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'Geologica',sans-serif;font-size:14px;color:var(--dark);background:#fff;transition:.2s;outline:none;-webkit-appearance:none}
+.form-control:focus{border-color:var(--wood);box-shadow:0 0 0 3px rgba(139,94,60,0.1)}
+textarea.form-control{resize:vertical;min-height:80px}
+select.form-control{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238B5E3C' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+
+.card{background:#fff;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;align-items:flex-start;gap:14px}
+.stat-icon{width:46px;height:46px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.stat-num{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:800}
+.stat-label{color:var(--muted);font-size:12px;margin-top:3px}
+
+.alert{padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:14px;display:flex;align-items:flex-start;gap:10px;border-left:4px solid}
+.alert-success{background:#f0fdf4;color:#166534;border-color:var(--success)}
+.alert-error{background:#fef2f2;color:#991b1b;border-color:var(--danger)}
+.alert-info{background:#eff6ff;color:#1e40af;border-color:#3b82f6}
+
+.badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600}
+
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:11px 14px;background:var(--wood-pale);color:var(--dark);font-weight:600;font-size:12px;border-bottom:2px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:hover td{background:rgba(139,94,60,0.025)}
+
+.section-title{font-family:'Unbounded',sans-serif;font-size:18px;font-weight:800;color:var(--dark)}
+
+/* ════════════════════════════
+   АДАПТИВ
+   ════════════════════════════ */
+@media(max-width:900px){
+  :root{--sb-width:190px}
+  .adm-a{font-size:12px;padding:8px 10px 8px 10px}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .adm-sidebar{display:none}
+  .adm-mob-nav{display:flex}
+  .adm-main{padding:14px}
+  .grid-4{grid-template-columns:repeat(2,1fr)!important}
+  .adm-topbar-logo{width:auto}
+}
+@media(max-width:480px){
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr 1fr!important}
+  .stat-card{padding:14px;gap:10px}
+  .stat-num{font-size:20px}
+  .adm-topbar{padding:0 10px;gap:8px}
+}
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{# ── определяем активный раздел ── #}
+{% set ep = request.endpoint %}
+{% set sec_requests  = ep in ('admin_requests','admin_request_detail') %}
+{% set sec_orders    = ep in ('admin_orders','admin_order_status') %}
+{% set sec_warehouse = ep in ('admin_warehouse','admin_purchase','admin_purchases_list','admin_stock_movements','admin_stock_adjust') %}
+{% set sec_analytics = ep == 'admin_analytics' %}
+{% set sec_expenses  = ep == 'admin_expenses' %}
+{% set sec_products  = ep in ('admin_products','admin_product_add','admin_product_edit','admin_product_delete') %}
+{% set sec_cats      = ep in ('admin_categories','admin_category_delete') %}
+{% set sec_users     = ep == 'admin_users' %}
+
+{# ── FLASH СООБЩЕНИЯ ── #}
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+<div style="position:fixed;top:56px;right:16px;z-index:999;display:flex;flex-direction:column;gap:8px;max-width:360px">
+{% for cat, msg in messages %}
+<div class="alert alert-{{ 'success' if cat=='success' else 'error' if cat=='error' else 'info' }}" style="margin:0;box-shadow:var(--shadow)">
+  {{ '✅' if cat=='success' else '❌' if cat=='error' else 'ℹ️' }} {{ msg }}
+</div>
+{% endfor %}
+</div>
+{% endif %}{% endwith %}
+
+{# ── ШАПКА ── #}
+<header class="adm-topbar">
+  <a href="{{ url_for('admin') }}" class="adm-topbar-logo">
+    <div class="adm-topbar-icon">🪵</div>
+    <div class="adm-topbar-name">Крым Лес <small>Управление</small></div>
+  </a>
+  <div class="adm-topbar-divider"></div>
+  <div class="adm-topbar-title">
+    {% block page_title %}Панель администратора{% endblock %}
+  </div>
+  <div class="adm-topbar-actions">
+    <a href="{{ url_for('index') }}" class="adm-topbar-btn" target="_blank">🌐 Сайт</a>
+    <a href="{{ url_for('logout') }}" class="adm-topbar-btn danger">🚪 Выйти</a>
+  </div>
+</header>
+
+{# ── МОБИЛЬНАЯ НАВИГАЦИЯ ── #}
+<nav class="adm-mob-nav">
+  <a href="{{ url_for('admin') }}"            class="adm-mob-btn {% if ep=='admin' %}active{% endif %}">📊 Дашборд</a>
+  <a href="{{ url_for('admin_requests') }}"   class="adm-mob-btn {% if sec_requests %}active{% endif %}">📋 Заявки</a>
+  <a href="{{ url_for('admin_warehouse') }}"  class="adm-mob-btn {% if sec_warehouse %}active{% endif %}">🏭 Склад</a>
+  <a href="{{ url_for('admin_analytics') }}"  class="adm-mob-btn {% if sec_analytics %}active{% endif %}">📈 Аналитика</a>
+  <a href="{{ url_for('admin_expenses') }}"   class="adm-mob-btn {% if sec_expenses %}active{% endif %}">💸 Расходы</a>
+  <a href="{{ url_for('admin_products') }}"   class="adm-mob-btn {% if sec_products %}active{% endif %}">📦 Товары</a>
+  <a href="{{ url_for('admin_orders') }}"     class="adm-mob-btn {% if sec_orders %}active{% endif %}">🗂 Заказы</a>
+  <a href="{{ url_for('admin_users') }}"      class="adm-mob-btn {% if sec_users %}active{% endif %}">👥 Клиенты</a>
+</nav>
+
+{# ── ТЕЛО ── #}
+<div class="adm-body">
+
+  {# ── БОКОВОЕ МЕНЮ ── #}
+  <aside class="adm-sidebar">
+    <nav class="adm-nav">
+
+      <a href="{{ url_for('admin') }}" class="adm-a {% if ep=='admin' %}active{% endif %}">
+        <span class="ico">📊</span> Дашборд
+      </a>
+
+      <div class="adm-sect">Заявки</div>
+      <a href="{{ url_for('admin_requests') }}" class="adm-a {% if sec_requests %}active{% endif %}">
+        <span class="ico">📋</span> Обработка заявок
+      </a>
+      <a href="{{ url_for('admin_orders') }}" class="adm-a {% if sec_orders %}active{% endif %}">
+        <span class="ico">🗂</span> Все заказы
+      </a>
+
+      <div class="adm-sect">Склад</div>
+      <a href="{{ url_for('admin_warehouse') }}" class="adm-a {% if ep=='admin_warehouse' %}active{% endif %}">
+        <span class="ico">🏭</span> Остатки
+      </a>
+      <a href="{{ url_for('admin_purchase') }}" class="adm-a {% if ep=='admin_purchase' %}active{% endif %}">
+        <span class="ico">📥</span> Оформить закупку
+      </a>
+      <a href="{{ url_for('admin_purchases_list') }}" class="adm-a {% if ep=='admin_purchases_list' %}active{% endif %}">
+        <span class="ico">📄</span> История закупок
+      </a>
+      <a href="{{ url_for('admin_stock_movements') }}" class="adm-a {% if ep=='admin_stock_movements' %}active{% endif %}">
+        <span class="ico">📊</span> Движение
+      </a>
+
+      <div class="adm-sect">Аналитика</div>
+      <a href="{{ url_for('admin_analytics') }}" class="adm-a {% if sec_analytics %}active{% endif %}">
+        <span class="ico">📈</span> Отчёты и графики
+      </a>
+      <a href="{{ url_for('admin_expenses') }}" class="adm-a {% if sec_expenses %}active{% endif %}">
+        <span class="ico">💸</span> Расходы / Налоги
+      </a>
+
+      <div class="adm-sect">Каталог</div>
+      <a href="{{ url_for('admin_products') }}" class="adm-a {% if sec_products %}active{% endif %}">
+        <span class="ico">📦</span> Товары
+      </a>
+      <a href="{{ url_for('admin_categories') }}" class="adm-a {% if sec_cats %}active{% endif %}">
+        <span class="ico">🏷️</span> Категории
+      </a>
+      <a href="{{ url_for('admin_users') }}" class="adm-a {% if sec_users %}active{% endif %}">
+        <span class="ico">👥</span> Пользователи
+      </a>
+
+    </nav>
+
+    <div class="adm-sidebar-footer">
+      <a href="{{ url_for('index') }}" class="adm-a" style="margin:0" target="_blank">
+        <span class="ico">🌐</span> На сайт
+      </a>
+      <a href="{{ url_for('logout') }}" class="adm-a" style="margin:0;color:rgba(192,57,43,0.8)">
+        <span class="ico">🚪</span> Выйти
+      </a>
+    </div>
+  </aside>
+
+  {# ── КОНТЕНТ ── #}
+  <main class="adm-main">
+    {% block admin_content %}{% endblock %}
+  </main>
+
+</div>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

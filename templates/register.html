@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация — Крым Лес{% endblock %}
+{% block content %}
+<div style="min-height:60vh;display:flex;align-items:center;padding:40px 0">
+  <div class="wrap" style="width:100%">
+    <div class="form-box" style="max-width:500px">
+      <div style="text-align:center;margin-bottom:28px">
+        <div style="font-size:44px;margin-bottom:10px">✍️</div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:20px;font-weight:800">Регистрация</div>
+        <div style="color:var(--muted);font-size:14px;margin-top:6px">Создайте личный кабинет</div>
+      </div>
+      <form method="post">
+        <div class="form-group">
+          <label class="form-label">Ваше имя</label>
+          <input type="text" name="name" class="form-control" placeholder="Иван Иванов" required autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" placeholder="your@email.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Телефон</label>
+          <input type="tel" name="phone" class="form-control" placeholder="+7 (978) ..." autocomplete="tel">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Пароль (минимум 6 символов)</label>
+          <input type="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="padding:13px;font-size:15px;margin-top:6px">Создать аккаунт</button>
+      </form>
+      <div style="text-align:center;margin-top:20px;font-size:14px;color:var(--muted)">
+        Уже есть аккаунт? <a href="{{ url_for('login') }}" style="color:var(--wood);font-weight:600">Войти</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

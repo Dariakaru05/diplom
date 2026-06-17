@@ -1,0 +1,114 @@
+{% extends 'admin/base.html' %}
+{% block extra_css %}
+<style>
+.wh-stat{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;display:flex;align-items:flex-start;gap:14px}
+.wh-stat-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.stock-bar{height:6px;border-radius:3px;background:var(--border);overflow:hidden;margin-top:6px}
+.stock-fill{height:100%;border-radius:3px;transition:.3s}
+</style>
+{% endblock %}
+{% block admin_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+  <div>
+    <div style="font-family:'Unbounded',sans-serif;font-size:20px;font-weight:800">🏭 Складские остатки</div>
+    <div style="color:var(--muted);font-size:13px;margin-top:3px">{{ products|length }} позиций · Стоимость склада: <strong>{{ '{:,.0f}'.format(total_value).replace(',', ' ') }} ₽</strong></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a href="{{ url_for('admin_purchase') }}" class="btn btn-primary">📥 Оформить поступление</a>
+    <a href="{{ url_for('admin_purchases_list') }}" class="btn btn-ghost btn-sm">📋 История закупок</a>
+    <a href="{{ url_for('admin_stock_movements') }}" class="btn btn-ghost btn-sm">📊 Движение склада</a>
+    <a href="{{ url_for('export_products') }}" class="btn btn-ghost btn-sm">⬇️ Excel</a>
+  </div>
+</div>
+
+<!-- Статистика -->
+<div class="grid-4" style="margin-bottom:24px">
+  <div class="wh-stat"><div class="wh-stat-icon" style="background:#dbeafe">📦</div>
+    <div><div style="font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800">{{ products|length }}</div><div style="color:var(--muted);font-size:12px">Всего позиций</div></div></div>
+  <div class="wh-stat"><div class="wh-stat-icon" style="background:#fef9c3">⚠️</div>
+    <div><div style="font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800;color:#d97706">{{ low_stock|length }}</div><div style="color:var(--muted);font-size:12px">Мало на складе (&lt;10)</div></div></div>
+  <div class="wh-stat"><div class="wh-stat-icon" style="background:#dcfce7">💰</div>
+    <div><div style="font-family:'Unbounded',sans-serif;font-size:18px;font-weight:800;color:var(--pine)">{{ '{:,.0f}'.format(total_value).replace(',', ' ') }}</div><div style="color:var(--muted);font-size:12px">Стоимость склада, ₽</div></div></div>
+  <div class="wh-stat"><div class="wh-stat-icon" style="background:#fce7f3">🏷️</div>
+    <div><div style="font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800">{{ products|selectattr('is_active')|list|length }}</div><div style="color:var(--muted);font-size:12px">Активных товаров</div></div></div>
+</div>
+
+{% if low_stock %}
+<div class="alert alert-error" style="margin-bottom:20px">
+  ⚠️ <strong>{{ low_stock|length }} позиций</strong> требуют пополнения запасов:
+  {% for p in low_stock[:5] %}<strong>{{ p['name'][:30] }}</strong> ({{ p['stock'] }} {{ p['unit'] }}){% if not loop.last %}, {% endif %}{% endfor %}{% if low_stock|length > 5 %} и ещё {{ low_stock|length - 5 }}...{% endif %}
+</div>
+{% endif %}
+
+<div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Товар</th><th>Категория</th><th>Остаток</th><th>Заполненность</th><th>Стоимость ост.</th><th>Продано</th><th>Закуплено</th><th style="width:100px">Корр.</th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        {% set pct = [[(p['stock'] / 100 * 100)|int, 100]|min, 0]|max %}
+        <tr>
+          <td>
+            <div style="font-weight:500;font-size:13px">{{ p['name'] }}</div>
+            <div style="font-size:11px;color:var(--muted)">₽{{ '{:,.0f}'.format(p['price']).replace(',', ' ') }}/{{ p['unit'] }}</div>
+          </td>
+          <td><span style="background:var(--wood-pale);color:var(--wood);font-size:11px;padding:2px 7px;border-radius:4px">{{ p['cat_icon'] }} {{ p['cat_name'] }}</span></td>
+          <td>
+            <span style="font-weight:700;font-size:14px;color:{% if p['stock'] < 5 %}var(--danger){% elif p['stock'] < 10 %}#d97706{% else %}var(--pine){% endif %}">
+              {{ p['stock'] }}
+            </span>
+            <span style="color:var(--muted);font-size:12px"> {{ p['unit'] }}</span>
+          </td>
+          <td style="min-width:120px">
+            <div class="stock-bar">
+              <div class="stock-fill" style="width:{{ [p['stock']|float / 100 * 100, 100]|min }}%;background:{% if p['stock'] < 5 %}var(--danger){% elif p['stock'] < 10 %}#f59e0b{% else %}var(--pine-mid){% endif %}"></div>
+            </div>
+          </td>
+          <td style="font-size:13px">{{ '{:,.0f}'.format(p['price'] * p['stock']).replace(',', ' ') }} ₽</td>
+          <td style="font-size:13px;color:var(--muted)">{{ p['total_sold'] }} {{ p['unit'] }}</td>
+          <td style="font-size:13px;color:var(--muted)">{{ p['total_purchased'] }} {{ p['unit'] }}</td>
+          <td>
+            <button onclick="openAdjust({{ p['id'] }}, '{{ p['name'][:20] }}', {{ p['stock'] }})"
+                    class="btn btn-ghost btn-sm" style="font-size:11px;padding:4px 8px">✏️ Корр.</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Модалка корректировки -->
+<div id="adjustModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:2000;align-items:center;justify-content:center">
+  <div style="background:var(--white);border-radius:var(--radius);padding:28px;width:380px;max-width:90vw">
+    <div style="font-weight:700;font-size:16px;margin-bottom:20px">✏️ Корректировка остатка</div>
+    <form action="{{ url_for('admin_stock_adjust') }}" method="post">
+      <input type="hidden" name="product_id" id="adj_pid">
+      <div class="form-group">
+        <label class="form-label" id="adj_label">Товар</label>
+        <input type="number" name="new_stock" id="adj_stock" class="form-control" step="0.1" min="0" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Причина корректировки</label>
+        <input type="text" name="note" class="form-control" placeholder="Инвентаризация, списание..." required>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <button type="button" class="btn btn-ghost" onclick="closeAdjust()">Отмена</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openAdjust(id, name, stock) {
+  document.getElementById('adj_pid').value = id;
+  document.getElementById('adj_label').textContent = name;
+  document.getElementById('adj_stock').value = stock;
+  document.getElementById('adjustModal').style.display = 'flex';
+}
+function closeAdjust() {
+  document.getElementById('adjustModal').style.display = 'none';
+}
+</script>
+{% endblock %}

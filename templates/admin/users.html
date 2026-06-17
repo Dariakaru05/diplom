@@ -1,0 +1,35 @@
+{% extends 'admin/base.html' %}
+{% block admin_content %}
+<div style="margin-bottom:28px">
+  <div style="font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800;margin-bottom:4px">Пользователи</div>
+  <div style="color:var(--muted)">{{ users|length }} зарегистрированных аккаунтов</div>
+</div>
+<div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Имя</th><th>Email</th><th>Телефон</th><th>Роль</th><th>Дата рег.</th><th>Заказов</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td style="color:var(--muted);font-size:13px">#{{ u['id'] }}</td>
+        <td style="font-weight:500">{{ u['name'] }}</td>
+        <td style="color:var(--muted);font-size:13px">{{ u['email'] }}</td>
+        <td style="color:var(--muted);font-size:13px">{{ u['phone'] or '—' }}</td>
+        <td>
+          <span class="badge"
+                style="{% if u['is_admin'] %}background:#fef9c3;color:#92400e
+                       {% else %}background:#f0f9ff;color:#1e40af{% endif %}">
+            {% if u['is_admin'] %}Администратор{% else %}Клиент{% endif %}
+          </span>
+        </td>
+        <td style="color:var(--muted);font-size:13px">
+          {{ u['created_at'][:10] if u['created_at'] else '—' }}
+        </td>
+        <td style="font-weight:600">{{ u['order_count'] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

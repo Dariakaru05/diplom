@@ -1,0 +1,93 @@
+{% extends 'admin/base.html' %}
+{% block admin_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+  <div>
+    <div style="font-family:'Unbounded',sans-serif;font-size:20px;font-weight:800">💸 Расходы и налоги</div>
+    <div style="color:var(--muted);font-size:13px;margin-top:3px">{{ year_filter }} год · Итого: <strong>{{ '{:,.0f}'.format(expenses|sum(attribute='amount')).replace(',', ' ') }} ₽</strong></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    {% for y in years %}
+    <a href="{{ url_for('admin_expenses', year=y) }}" class="btn btn-sm {% if year_filter==y|string %}btn-wood{% else %}btn-ghost{% endif %}">{{ y }}</a>
+    {% endfor %}
+    <a href="{{ url_for('export_expenses', year=year_filter) }}" class="btn btn-ghost btn-sm">⬇️ Excel</a>
+  </div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start">
+  <div>
+    <!-- По категориям -->
+    {% if by_cat %}
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:16px">📊 По категориям — {{ year_filter }}</div>
+      {% set max_val = by_cat.values()|max %}
+      {% for cat, amt in by_cat.items()|sort(attribute='1', reverse=True) %}
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px">
+          <span style="font-weight:500">{{ cat }}</span>
+          <span style="font-weight:700">{{ '{:,.0f}'.format(amt).replace(',', ' ') }} ₽</span>
+        </div>
+        <div style="height:8px;background:var(--border);border-radius:4px">
+          <div style="height:100%;border-radius:4px;background:linear-gradient(90deg,var(--wood),var(--pine-mid));width:{{ (amt / max_val * 100)|int }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <!-- Таблица -->
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Категория</th><th>Сумма</th><th>Описание</th><th>Месяц</th><th>Дата</th></tr></thead>
+          <tbody>
+            {% for e in expenses %}
+            <tr>
+              <td><span style="background:var(--wood-pale);color:var(--wood);font-size:12px;padding:2px 8px;border-radius:4px;font-weight:600">{{ e['category'] }}</span></td>
+              <td style="font-weight:700;color:var(--danger)">{{ '{:,.0f}'.format(e['amount']).replace(',', ' ') }} ₽</td>
+              <td style="font-size:13px;color:var(--muted)">{{ e['description'] or '—' }}</td>
+              <td style="font-size:12px">{{ ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'][e['period_month']-1] if e['period_month'] else '—' }}</td>
+              <td style="font-size:12px;color:var(--muted)">{{ e['created_at'][:10] if e['created_at'] else '—' }}</td>
+            </tr>
+            {% endfor %}
+            {% if not expenses %}<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--muted)">Расходов за {{ year_filter }} год нет</td></tr>{% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <!-- Форма добавления -->
+  <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;position:sticky;top:72px">
+    <div style="font-weight:700;font-size:14px;margin-bottom:18px">➕ Добавить расход</div>
+    <form method="post">
+      <div class="form-group">
+        <label class="form-label">Категория *</label>
+        <select name="category" class="form-control" required>
+          <option value="">— Выберите —</option>
+          {% for cat in ['Аренда','Зарплата','Налоги','Транспорт','Коммунальные','Реклама','Оборудование','Прочее'] %}
+          <option>{{ cat }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Сумма (₽) *</label>
+        <input type="number" name="amount" class="form-control" step="0.01" min="0" required placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Описание</label>
+        <input type="text" name="description" class="form-control" placeholder="За что оплачено...">
+      </div>
+      <div class="grid-2" style="gap:10px">
+        <div class="form-group">
+          <label class="form-label">Год</label>
+          <input type="number" name="period_year" class="form-control" value="{{ year_filter }}" min="2020" max="2030">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Месяц</label>
+          <select name="period_month" class="form-control">
+            {% for i,m in [(1,'Янв'),(2,'Фев'),(3,'Мар'),(4,'Апр'),(5,'Май'),(6,'Июн'),(7,'Июл'),(8,'Авг'),(9,'Сен'),(10,'Окт'),(11,'Ноя'),(12,'Дек')] %}
+            <option value="{{ i }}">{{ m }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Добавить</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

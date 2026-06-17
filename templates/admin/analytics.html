@@ -1,0 +1,175 @@
+{% extends 'admin/base.html' %}
+{% block extra_css %}
+<style>
+.an-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.kpi{text-align:center;padding:20px}
+.kpi-val{font-family:'Unbounded',sans-serif;font-size:24px;font-weight:800}
+.kpi-label{font-size:12px;color:var(--muted);margin-top:4px}
+</style>
+{% endblock %}
+{% block admin_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+  <div style="font-family:'Unbounded',sans-serif;font-size:20px;font-weight:800">📈 Аналитика и отчёты</div>
+  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+    {% for p, l in [('7','7 дней'),('30','30 дней'),('90','3 месяца'),('365','Год')] %}
+    <a href="{{ url_for('admin_analytics', period=p) }}" class="btn btn-sm {% if period==p %}btn-wood{% else %}btn-ghost{% endif %}">{{ l }}</a>
+    {% endfor %}
+    <div style="width:1px;height:24px;background:var(--border);margin:0 4px"></div>
+    <a href="{{ url_for('export_orders', period=period) }}" class="btn btn-ghost btn-sm">⬇️ Заказы</a>
+    <a href="{{ url_for('export_analytics', period=period) }}" class="btn btn-ghost btn-sm">⬇️ Топ товаров</a>
+    <a href="{{ url_for('export_products') }}" class="btn btn-ghost btn-sm">⬇️ Склад</a>
+  </div>
+</div>
+
+<!-- KPI -->
+<div class="grid-4" style="margin-bottom:24px">
+  <div class="an-card kpi">
+    <div class="kpi-val" style="color:var(--pine)">{{ '{:,.0f}'.format((summary['net_revenue'] or 0)|float).replace(',', ' ') }}</div>
+    <div class="kpi-label">Выручка (выполн.), ₽</div>
+  </div>
+  <div class="an-card kpi">
+    <div class="kpi-val">{{ summary['total_orders'] or 0 }}</div>
+    <div class="kpi-label">Всего заявок</div>
+  </div>
+  <div class="an-card kpi">
+    <div class="kpi-val" style="color:var(--pine-mid)">{{ summary['completed'] or 0 }}</div>
+    <div class="kpi-label">Выполнено</div>
+  </div>
+  <div class="an-card kpi">
+    <div class="kpi-val" style="color:var(--muted);font-size:18px">{{ '{:,.0f}'.format((summary['avg_order'] or 0)|float).replace(',', ' ') }}</div>
+    <div class="kpi-label">Средний чек, ₽</div>
+  </div>
+</div>
+
+<!-- Финансовый баланс -->
+{% set gross = (summary['gross_revenue'] or 0)|float %}
+{% set expenses_f = total_expenses|float %}
+{% set purchases_f = total_purchases|float %}
+{% set profit = gross - expenses_f - purchases_f %}
+<div class="an-card" style="margin-bottom:24px">
+  <div style="font-weight:700;font-size:14px;margin-bottom:18px">💰 Финансовый баланс</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:center">
+    <div><div style="font-size:20px;font-weight:800;color:var(--pine)">{{ '{:,.0f}'.format(gross).replace(',', ' ') }} ₽</div><div style="font-size:12px;color:var(--muted)">Валовая выручка</div></div>
+    <div><div style="font-size:20px;font-weight:800;color:var(--danger)">{{ '{:,.0f}'.format(purchases_f).replace(',', ' ') }} ₽</div><div style="font-size:12px;color:var(--muted)">Закупки за период</div></div>
+    <div><div style="font-size:20px;font-weight:800;color:var(--danger)">{{ '{:,.0f}'.format(expenses_f).replace(',', ' ') }} ₽</div><div style="font-size:12px;color:var(--muted)">Расходы (год)</div></div>
+    <div><div style="font-size:20px;font-weight:800;color:{% if profit > 0 %}var(--pine){% else %}var(--danger){% endif %}">{{ '{:,.0f}'.format(profit).replace(',', ' ') }} ₽</div><div style="font-size:12px;color:var(--muted)">Прибыль (оценка)</div></div>
+  </div>
+</div>
+
+<!-- Графики -->
+<div class="grid-2" style="margin-bottom:24px;gap:20px">
+  <div class="an-card">
+    <div style="font-weight:700;font-size:14px;margin-bottom:16px">📊 Выручка по дням</div>
+    <canvas id="revenueChart" height="200"></canvas>
+  </div>
+  <div class="an-card">
+    <div style="font-weight:700;font-size:14px;margin-bottom:16px">🥧 Выручка по категориям</div>
+    <canvas id="catChart" height="200"></canvas>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:24px;gap:20px">
+  <!-- Топ товаров -->
+  <div class="an-card">
+    <div style="font-weight:700;font-size:14px;margin-bottom:16px">🏆 Топ-10 товаров по выручке</div>
+    {% if top_products %}
+    {% set max_rev = top_products[0]['revenue']|float %}
+    {% for p in top_products %}
+    <div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:8px;font-weight:{% if loop.index <= 3 %}600{% else %}400{% endif %}">
+          {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}.{% endif %}
+          {{ p['name'] }}
+        </span>
+        <span style="white-space:nowrap;font-weight:600;color:var(--pine)">{{ '{:,.0f}'.format(p['revenue']|float).replace(',', ' ') }} ₽</span>
+      </div>
+      <div style="height:5px;background:var(--border);border-radius:3px">
+        <div style="height:100%;border-radius:3px;background:linear-gradient(90deg,var(--pine-mid),var(--wood));width:{{ (p['revenue']|float / max_rev * 100)|int }}%"></div>
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}<div style="color:var(--muted);text-align:center;padding:20px">Нет данных за период</div>{% endif %}
+  </div>
+
+  <!-- По категориям таблица -->
+  <div class="an-card">
+    <div style="font-weight:700;font-size:14px;margin-bottom:16px">📦 Выручка по категориям</div>
+    {% if by_category %}
+    <table style="font-size:13px">
+      <thead><tr><th style="background:none;padding:6px 8px">Категория</th><th style="background:none;padding:6px 8px">Выручка</th><th style="background:none;padding:6px 8px">Продано</th></tr></thead>
+      <tbody>
+        {% for c in by_category %}
+        <tr>
+          <td style="padding:7px 8px">{{ c['icon'] }} {{ c['name'] }}</td>
+          <td style="padding:7px 8px;font-weight:700;color:var(--pine)">{{ '{:,.0f}'.format(c['revenue']|float).replace(',', ' ') }} ₽</td>
+          <td style="padding:7px 8px;color:var(--muted)">{{ c['qty']|round(1) }} ед.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<div style="color:var(--muted);text-align:center;padding:20px">Нет данных</div>{% endif %}
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const chartDays = {{ chart_days|safe }};
+const chartRev  = {{ chart_rev|safe }};
+const chartCnt  = {{ chart_cnt|safe }};
+const catNames  = {{ cat_names|safe }};
+const catRevs   = {{ cat_revs|safe }};
+
+// --- График выручки ---
+new Chart(document.getElementById('revenueChart'), {
+  type: 'bar',
+  data: {
+    labels: chartDays,
+    datasets: [{
+      label: 'Выручка, ₽',
+      data: chartRev,
+      backgroundColor: 'rgba(74,124,40,0.7)',
+      borderColor: '#2D5016',
+      borderWidth: 1,
+      borderRadius: 4,
+      yAxisID: 'y'
+    },{
+      label: 'Кол-во заявок',
+      data: chartCnt,
+      type: 'line',
+      borderColor: '#8B5E3C',
+      backgroundColor: 'rgba(139,94,60,0.1)',
+      borderWidth: 2,
+      pointRadius: 3,
+      tension: 0.3,
+      yAxisID: 'y1'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { position: 'top', labels: { font: { size: 11 } } } },
+    scales: {
+      y: { position: 'left', ticks: { font: { size: 10 }, callback: v => v.toLocaleString('ru') + ' ₽' } },
+      y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { font: { size: 10 } } },
+      x: { ticks: { font: { size: 10 }, maxRotation: 45 } }
+    }
+  }
+});
+
+// --- Круговой по категориям ---
+const palette = ['#2D5016','#4A7C28','#6DAE3C','#8B5E3C','#C4956A','#E8A030','#F5EDE3','#6B5B4E'];
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: {
+    labels: catNames,
+    datasets: [{ data: catRevs, backgroundColor: palette, borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true, cutout: '55%',
+    plugins: {
+      legend: { position: 'right', labels: { font: { size: 11 }, padding: 10, boxWidth: 14 } },
+      tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.raw.toLocaleString('ru') + ' ₽' } }
+    }
+  }
+});
+</script>
+{% endblock %}

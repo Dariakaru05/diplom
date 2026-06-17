@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Крым Лес — Пиломатериалы и стройматериалы в Симферополе{% endblock %}
+{% block extra_css %}
+<style>
+.hero{background:linear-gradient(135deg,#1A1410 0%,#2D5016 50%,#1A1410 100%);min-height:520px;display:flex;align-items:center;position:relative;overflow:hidden;padding:60px 0}
+.hero::before{content:'';position:absolute;inset:0;opacity:.03;background-image:repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(255,255,255,.5) 40px,rgba(255,255,255,.5) 41px),repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(255,255,255,.5) 40px,rgba(255,255,255,.5) 41px)}
+.hero-tag{display:inline-flex;align-items:center;gap:7px;background:rgba(109,174,60,0.18);border:1px solid rgba(109,174,60,0.4);color:#6DAE3C;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:20px;letter-spacing:.5px;text-transform:uppercase}
+.hero-title{font-family:'Unbounded',sans-serif;font-size:46px;font-weight:800;color:#fff;line-height:1.1;margin-bottom:18px}
+.hero-title em{color:#6DAE3C;font-style:normal;display:block}
+.hero-desc{color:rgba(255,255,255,0.72);font-size:17px;max-width:540px;margin-bottom:32px;line-height:1.7}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.hero-stats{display:flex;gap:32px;margin-top:44px;padding-top:36px;border-top:1px solid rgba(255,255,255,0.1);flex-wrap:wrap}
+.stat-num{font-family:'Unbounded',sans-serif;font-size:28px;font-weight:800;color:#6DAE3C}
+.stat-label{font-size:12px;color:rgba(255,255,255,0.45);margin-top:3px}
+.adv-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.adv-item{text-align:center;padding:20px 12px;background:var(--white);border-radius:var(--radius);border:1px solid var(--border)}
+.adv-icon{font-size:28px;margin-bottom:10px}
+.adv-label{font-size:12px;font-weight:600;color:var(--dark);line-height:1.4}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.cat-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);padding:22px 18px;text-decoration:none;display:flex;align-items:center;gap:14px;transition:.25s}
+.cat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--wood)}
+.cat-card-icon{width:48px;height:48px;background:var(--wood-pale);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;transition:.2s}
+.cat-card:hover .cat-card-icon{background:var(--wood)}
+.cat-card-name{font-weight:600;font-size:14px;color:var(--dark)}
+.cat-card-count{font-size:12px;color:var(--muted);margin-top:2px}
+.promo-banner{background:linear-gradient(135deg,var(--pine),var(--wood));border-radius:var(--radius);padding:40px;display:flex;align-items:center;justify-content:space-between;gap:24px;color:#fff;overflow:hidden;position:relative}
+.promo-banner::after{content:'🌲';position:absolute;right:-10px;top:50%;transform:translateY(-50%);font-size:160px;opacity:.08;pointer-events:none}
+@media(max-width:1024px){.adv-grid{grid-template-columns:repeat(3,1fr)}.cat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.hero-title{font-size:34px}.hero-stats{gap:24px}.adv-grid{grid-template-columns:repeat(2,1fr)}.cat-grid{grid-template-columns:repeat(2,1fr)}.promo-banner{flex-direction:column;padding:28px 24px;text-align:center}}
+@media(max-width:480px){.hero{min-height:auto;padding:40px 0}.hero-title{font-size:26px}.hero-desc{font-size:15px}.hero-actions .btn{width:100%;justify-content:center}.hero-stats{gap:20px}.adv-grid{grid-template-columns:repeat(2,1fr)}.cat-grid{grid-template-columns:1fr 1fr}.stat-num{font-size:22px}}
+</style>
+{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="wrap" style="width:100%">
+    <div style="max-width:600px">
+      <div class="hero-tag">⭐ 18 лет на рынке Крыма</div>
+      <h1 class="hero-title">Стройматериалы<em>для вашего дома</em></h1>
+      <p class="hero-desc">Пиломатериалы, утеплители, сухие смеси — всё для строительства с доставкой по Крыму.</p>
+      <div class="hero-actions">
+        <a href="{{ url_for('catalog') }}" class="btn btn-primary" style="padding:13px 28px;font-size:15px">Перейти в каталог →</a>
+        <a href="#" onclick="toggleChat();return false" class="btn" style="padding:13px 28px;font-size:15px;background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25)">🤖 AI-расчёт</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">2200</div><div class="stat-label">м² склад</div></div>
+        <div class="stat"><div class="stat-num">500+</div><div class="stat-label">наименований</div></div>
+        <div class="stat"><div class="stat-num">1 день</div><div class="stat-label">доставка по Крыму</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--wood-pale);padding:44px 0">
+  <div class="wrap">
+    <div class="adv-grid">
+      <div class="adv-item"><div class="adv-icon">🏆</div><div class="adv-label">18 лет на рынке</div></div>
+      <div class="adv-item"><div class="adv-icon">🏭</div><div class="adv-label">Склад 2200 м²</div></div>
+      <div class="adv-item"><div class="adv-icon">🚛</div><div class="adv-label">Свои машины</div></div>
+      <div class="adv-item"><div class="adv-icon">⚡</div><div class="adv-label">2 часа по городу</div></div>
+      <div class="adv-item"><div class="adv-icon">🗺️</div><div class="adv-label">По Крыму за 1 день</div></div>
+      <div class="adv-item"><div class="adv-icon">💰</div><div class="adv-label">Опт от 30 м³</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-title">Категории товаров</div>
+    <div class="section-sub">Широкий ассортимент для строительства и отделки</div>
+    <div class="cat-grid">
+      {% for cat in categories %}
+      <a href="{{ url_for('catalog', slug=cat['slug']) }}" class="cat-card">
+        <div class="cat-card-icon">{{ cat['icon'] }}</div>
+        <div>
+          <div class="cat-card-name">{{ cat['name'] }}</div>
+          <div class="cat-card-count">{{ cat['cnt'] }} товаров</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--wood-pale)">
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px;flex-wrap:wrap;gap:12px">
+      <div>
+        <div class="section-title">Популярные товары</div>
+        <div class="section-sub" style="margin:0">Самые востребованные позиции</div>
+      </div>
+      <a href="{{ url_for('catalog') }}" class="btn btn-outline">Весь каталог →</a>
+    </div>
+    <div class="grid-4">
+      {% for p in featured %}
+      <div class="card">
+        <a href="{{ url_for('product', pid=p['id']) }}" style="display:block">
+          {% if product_img_url(p['image']) %}
+          <img src="{{ product_img_url(p['image']) }}" alt="{{ p['name'] }}" style="width:100%;height:180px;object-fit:cover">
+          {% else %}
+          <div style="width:100%;height:180px;display:flex;align-items:center;justify-content:center;background:var(--wood-pale);font-size:52px">{{ p['cat_icon'] }}</div>
+          {% endif %}
+        </a>
+        <div class="card-body">
+          <div class="card-title"><a href="{{ url_for('product', pid=p['id']) }}" style="text-decoration:none;color:inherit">{{ p['name'] }}</a></div>
+          <div class="card-price">{{ '{:,.0f}'.format(p['price']|float).replace(',', ' ') }} ₽</div>
+          <div class="card-unit">за {{ p['unit'] }} · ост. {{ p['stock'] }} {{ p['unit'] }}</div>
+        </div>
+        <div class="card-footer">
+          <form action="{{ url_for('cart_add', pid=p['id']) }}" method="post" style="flex:1">
+            <input type="hidden" name="qty" value="1">
+            <button type="submit" class="btn btn-primary btn-block">🛒 В корзину</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="promo-banner">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:24px;font-weight:800;margin-bottom:10px">Нужен расчёт материалов?</div>
+        <p style="opacity:.85;font-size:15px;max-width:400px;line-height:1.6;margin-bottom:24px">AI-консультант рассчитает количество досок, бруса или утеплителя для вашего объекта.</p>
+        <a href="#" onclick="toggleChat();return false" class="btn btn-accent" style="padding:13px 28px;font-size:15px">🤖 Начать расчёт</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

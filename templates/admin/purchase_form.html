@@ -1,0 +1,49 @@
+{% extends 'admin/base.html' %}
+{% block admin_content %}
+<div style="margin-bottom:24px">
+  <div style="font-family:'Unbounded',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px">📥 Оформить поступление</div>
+  <a href="{{ url_for('admin_warehouse') }}" style="color:var(--wood);font-size:13px">← Назад к складу</a>
+</div>
+<div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:28px;max-width:640px">
+  <form method="post">
+    <div class="grid-2">
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label">Товар *</label>
+        <select name="product_id" class="form-control" required>
+          <option value="">— Выберите товар —</option>
+          {% for p in products %}
+          <option value="{{ p['id'] }}">{{ p['name'] }} ({{ p['cat_name'] }}) — ост. {{ p['stock'] }} {{ p['unit'] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Количество *</label>
+        <input type="number" name="quantity" class="form-control" step="0.1" min="0.1" placeholder="м³, шт..." required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Закупочная цена за ед. (₽) *</label>
+        <input type="number" name="cost_per_unit" class="form-control" step="0.01" min="0" placeholder="0.00" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Поставщик</label>
+        <input type="text" name="supplier" class="form-control" placeholder="ООО «Поставщик»">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Номер накладной/счёта</label>
+        <input type="text" name="invoice_number" class="form-control" placeholder="УПД-0001">
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label">Примечание</label>
+        <textarea name="note" class="form-control" rows="2" placeholder="Дополнительная информация..."></textarea>
+      </div>
+    </div>
+    <div style="background:var(--wood-pale);border-radius:8px;padding:14px;margin-bottom:20px;font-size:13px;color:var(--muted)">
+      💡 После сохранения остаток товара на складе будет автоматически увеличен на указанное количество.
+    </div>
+    <div style="display:flex;gap:10px">
+      <button type="submit" class="btn btn-primary">💾 Оформить поступление</button>
+      <a href="{{ url_for('admin_warehouse') }}" class="btn btn-ghost">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

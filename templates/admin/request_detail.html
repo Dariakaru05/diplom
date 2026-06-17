@@ -1,0 +1,108 @@
+{% extends 'admin/base.html' %}
+{% block admin_content %}
+{% set sl = STATUS_LABELS.get(order['status'], ('?','#6b7280')) %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+  <div>
+    <div style="font-family:'Unbounded',sans-serif;font-size:20px;font-weight:800">Заявка №{{ order['id'] }}</div>
+    <div style="color:var(--muted);font-size:13px;margin-top:3px">{{ order['created_at'][:16].replace('T',' ') if order['created_at'] else '—' }}</div>
+  </div>
+  <span class="badge" style="background:{{ sl[1] }}22;color:{{ sl[1] }};border:1px solid {{ sl[1] }}44;font-size:14px;padding:8px 16px">{{ sl[0] }}</span>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start">
+  <div>
+    <!-- Состав -->
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px">
+      <div style="padding:16px 20px;background:var(--wood-pale);border-bottom:1px solid var(--border);font-weight:700;font-size:14px">📦 Состав заявки</div>
+      <table>
+        <thead><tr><th>Товар</th><th>Кол-во</th><th>Цена</th><th>Сумма</th><th>На складе</th></tr></thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td style="font-weight:500;font-size:13px">{{ item['pname'] }}</td>
+            <td>{{ item['quantity'] }} {{ item['unit'] }}</td>
+            <td>{{ '{:,.0f}'.format(item['price']).replace(',', ' ') }} ₽</td>
+            <td style="font-weight:700">{{ '{:,.0f}'.format(item['quantity']|float * item['price']|float).replace(',', ' ') }} ₽</td>
+            <td style="font-size:12px;color:{% if item['cur_price'] > 0 %}var(--pine){% else %}var(--danger){% endif %}">
+              {{ item['cur_price'] }} ₽/{{ item['unit'] }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3" style="text-align:right;font-weight:700;background:var(--wood-pale);padding:12px 16px">Итого:</td>
+            <td style="font-family:'Unbounded',sans-serif;font-weight:800;font-size:17px;color:var(--pine);background:var(--wood-pale)">{{ '{:,.0f}'.format(order['total']|float).replace(',', ' ') }} ₽</td>
+            <td style="background:var(--wood-pale)"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- Клиент -->
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:14px">👤 Клиент</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px">
+        <div><span style="color:var(--muted)">Имя:</span> <strong>{{ order['uname'] }}</strong></div>
+        <div><span style="color:var(--muted)">Email:</span> <a href="mailto:{{ order['uemail'] }}" style="color:var(--wood)">{{ order['uemail'] }}</a></div>
+        <div><span style="color:var(--muted)">Телефон:</span> <a href="tel:{{ order['uphone'] }}" style="color:var(--wood)">{{ order['uphone'] or '—' }}</a></div>
+        <div><span style="color:var(--muted)">Адрес:</span> {{ order['address'] or '—' }}</div>
+      </div>
+      {% if order['comment'] %}<div style="margin-top:12px;padding:10px;background:var(--wood-pale);border-radius:6px;font-size:13px"><b>Комментарий клиента:</b> {{ order['comment'] }}</div>{% endif %}
+    </div>
+
+    <!-- Примечание менеджера -->
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:14px">💬 Примечание менеджера</div>
+      <form method="post">
+        <input type="hidden" name="action" value="note">
+        <textarea name="manager_note" class="form-control" rows="3"
+                  placeholder="Договорённости с клиентом, особые условия...">{{ order['manager_note'] or '' }}</textarea>
+        <button type="submit" class="btn btn-primary btn-sm" style="margin-top:10px">Сохранить</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Правая панель -->
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <!-- Смена статуса -->
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:14px">🔄 Управление заявкой</div>
+      <form method="post">
+        <input type="hidden" name="action" value="status">
+        <div class="form-group">
+          <label class="form-label">Статус</label>
+          <select name="status" class="form-control">
+            {% for s, sl2 in STATUS_LABELS.items() %}
+            <option value="{{ s }}" {% if order['status']==s %}selected{% endif %}>{{ sl2[0] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Скидка (₽)</label>
+          <input type="number" name="discount" class="form-control" step="0.01" min="0"
+                 value="{{ order['discount'] or 0 }}" placeholder="0">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Применить</button>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px">⚠️ При статусе «Выполнен» товары автоматически списываются со склада</div>
+      </form>
+    </div>
+    <!-- Назначить менеджера -->
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:14px">👨‍💼 Ответственный</div>
+      <form method="post">
+        <input type="hidden" name="action" value="assign">
+        <div class="form-group">
+          <label class="form-label">Менеджер</label>
+          <select name="manager_id" class="form-control">
+            <option value="">— Не назначен —</option>
+            {% for m in managers %}<option value="{{ m['id'] }}" {% if order['manager_id']==m['id'] %}selected{% endif %}>{{ m['name'] }}</option>{% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-wood btn-block btn-sm">Назначить</button>
+      </form>
+    </div>
+    <a href="{{ url_for('admin_requests') }}" class="btn btn-ghost btn-sm btn-block">← Все заявки</a>
+  </div>
+</div>
+{% endblock %}
